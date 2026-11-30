@@ -58,8 +58,6 @@ void insertion_sort(long int numbers[], size_t size) {
 }
 
 int main (int argc, char *argv[]) {
-    srand(time(0));
-
     bool path_is_given = false;
 
     if (check_input(argc, argv, &path_is_given) == 1) {
@@ -68,6 +66,8 @@ int main (int argc, char *argv[]) {
     }
 
     if (path_is_given == false) {
+        srand((unsigned int)(time(NULL) ^ clock()));
+
         long int numbers[MINIMUM_ARRAY_SIZE];
         generate_array(numbers);
 
