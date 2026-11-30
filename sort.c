@@ -43,6 +43,15 @@ int check_input(int argc, char *path[], bool* path_is_given) {
     }
 }
 
+void output_sort(char * name, long int numbers[], size_t size) {
+    printf("SORT \"%s\": %ld", name, numbers[0]);
+    for (size_t i = 1; i < size; i++) {
+        printf(", %ld", numbers[i]);
+    }
+    printf("\n");
+}
+
+// улучшить до binary insertion?
 void insertion_sort(long int numbers[], size_t size) {
     for (size_t i = 1; i < size; i++) {
         long int key = numbers[i];
@@ -57,7 +66,9 @@ void insertion_sort(long int numbers[], size_t size) {
     }
 }
 
+
 int main (int argc, char *argv[]) {
+    srand((unsigned int)(time(NULL) ^ clock()));
     bool path_is_given = false;
 
     if (check_input(argc, argv, &path_is_given) == 1) {
@@ -66,14 +77,12 @@ int main (int argc, char *argv[]) {
     }
 
     if (path_is_given == false) {
-        srand((unsigned int)(time(NULL) ^ clock()));
-
         long int numbers[MINIMUM_ARRAY_SIZE];
+        size_t size = sizeof(numbers) / sizeof(numbers[0]);
         generate_array(numbers);
 
-        insertion_sort(numbers, sizeof(numbers) / sizeof(numbers[0]));
-
-        printf("yeeeyy");
+        insertion_sort(numbers, size);
+        output_sort("insertion-sort", numbers, size);
     }
 
     return 0;
