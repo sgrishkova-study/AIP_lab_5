@@ -43,7 +43,23 @@ int check_input(int argc, char *path[], bool* path_is_given) {
     }
 }
 
+void insertion_sort(long int numbers[], size_t size) {
+    for (size_t i = 1; i < size; i++) {
+        long int key = numbers[i];
+        size_t j = i;
+
+        while (j > 0 && numbers[j - 1] > key) {
+            numbers[j + 1] = numbers[j];
+            j -= 1;
+        }
+
+        numbers[j] = key;
+    }
+}
+
 int main (int argc, char *argv[]) {
+    srand(time(0));
+
     bool path_is_given = false;
 
     if (check_input(argc, argv, &path_is_given) == 1) {
@@ -55,9 +71,10 @@ int main (int argc, char *argv[]) {
         long int numbers[MINIMUM_ARRAY_SIZE];
         generate_array(numbers);
 
-        printf("yasdfasdfas");
-    }
+        insertion_sort(numbers, sizeof(numbers) / sizeof(numbers[0]));
 
+        printf("yeeeyy");
+    }
 
     return 0;
 }
