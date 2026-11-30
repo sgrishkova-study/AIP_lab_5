@@ -7,7 +7,7 @@
 #include <unistd.h>
 
 #define ARGS_ALLOWED 2
-#define MINIMUM_ARRAY_SIZE 10000
+#define MINIMUM_ARRAY_SIZE 10
 
 // god knows how does this work
 // im too dehydrated to get it rn
@@ -64,15 +64,13 @@ int check_input(int argc, char *path[], bool* path_is_given) {
     }
 }
 
-void output_sort(char * name, long int numbers[], size_t size);
-
-long long int *read_file_dynamic(const char *filepath, size_t *out_size) {
+long int *read_file_dynamic(const char *filepath, size_t *out_size) {
     FILE *file = fopen(filepath, "r");
     if (!file) return NULL;
 
     int capacity = MINIMUM_ARRAY_SIZE; //start buffer capacity
     int size = 0;
-    long long int *arr = malloc(capacity * sizeof(int));
+    long int *arr = malloc(capacity * sizeof(int));
     if (!arr) {
         fclose(file);
         return NULL;
@@ -83,7 +81,7 @@ long long int *read_file_dynamic(const char *filepath, size_t *out_size) {
     while (fscanf(file, "%d", &val) == 1) {
         if (size >= capacity) {
             capacity *= 2; //double capacity if no more space left
-            long long int *tmp = realloc(arr, capacity * sizeof(int));
+            long int *tmp = realloc(arr, capacity * sizeof(int));
             if (!tmp) {
                 free(arr);
                 fclose(file);
@@ -121,9 +119,9 @@ void insertion_sort(long int numbers[], size_t size) {
 }
 
 // Quicksort (Hoare partition)
-void Qsort(long long int *Arr, size_t left, size_t right) {
+void Qsort(long int *Arr, size_t left, size_t right) {
     size_t i, j;
-    long long int pivot, temp;
+    long int pivot, temp;
     i = left; j = right;
     //safe calc of middle elem (to prev int overflow)
     pivot = Arr[(left + (right - left)) / 2]; //choosing pivot from middle of array
@@ -144,6 +142,14 @@ void Qsort(long long int *Arr, size_t left, size_t right) {
     if (i < right) Qsort(Arr, i, right);
 }
 
+void output_sort(char * name, long int numbers[], size_t size) {
+    printf("SORT \"%s\": %ld", name, numbers[0]);
+    for (size_t i = 1; i < size; i++) {
+        printf(", %ld", numbers[i]);
+    }
+    printf("\n");
+}
+
 int main (int argc, char *argv[]) {
     srand((unsigned int)(time(NULL) ^ clock()));
     bool path_is_given = false;
@@ -158,10 +164,14 @@ int main (int argc, char *argv[]) {
         size_t size = sizeof(numbers) / sizeof(numbers[0]);
         generate_array(numbers);
 
+        // Qsort(numbers, 0, size - 1);
+        // output_sort("quick-sort", numbers, size);
+
         insertion_sort(numbers, size);
         output_sort("insertion-sort", numbers, size);
+
     } else {
-        long long int *numbers = NULL;
+        long int *numbers = NULL;
         size_t size = 0;
 
         numbers = read_file_dynamic(argv[1], &size);
@@ -173,6 +183,8 @@ int main (int argc, char *argv[]) {
         if (size > 1) {
             Qsort(numbers, 0, size - 1);
         }
+
+        output_sort("Qsort", numbers, size);
         free(numbers);
     }
 
