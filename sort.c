@@ -1,8 +1,30 @@
+#include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 
 #define ARGS_ALLOWED 2
+#define MINIMUM_ARRAY_SIZE 10000
+
+long int rand_number(void) {
+    long int number = rand();
+
+    if (rand() % 2 == 0) {
+        number = -number;
+    }
+
+    return number;
+}
+
+void generate_array(long int * numbers) {
+    srand(time(0));
+
+    for (int i = 0; i < MINIMUM_ARRAY_SIZE; i++) {
+        numbers[i] = rand_number();
+    }
+}
 
 int check_input(int argc, char *path[], bool* path_is_given) {
     if (argc > ARGS_ALLOWED) {
@@ -25,12 +47,17 @@ int main (int argc, char *argv[]) {
     bool path_is_given = false;
 
     if (check_input(argc, argv, &path_is_given) == 1) {
-        printf("Aborting the sort...\n");
+        printf("Aborting the process...\n");
         return 1;
     }
-    // arr >= 10000
-    // either set limit or use malloc
-    // reading file twice is bad so malloc it is???
+
+    if (path_is_given == false) {
+        long int numbers[MINIMUM_ARRAY_SIZE];
+        generate_array(numbers);
+
+        printf("yasdfasdfas");
+    }
+
 
     return 0;
 }
