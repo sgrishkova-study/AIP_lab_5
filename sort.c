@@ -1,5 +1,6 @@
 #include <limits.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -8,14 +9,33 @@
 #define ARGS_ALLOWED 2
 #define MINIMUM_ARRAY_SIZE 10000
 
+// god knows how does this work
 long int rand_number(void) {
-    long int number = rand();
+    const uint64_t base = (uint64_t)RAND_MAX + 1;
+    const uint64_t span = base * base;
 
-    if (rand() % 2 == 0) {
-        number = -number;
+    uint64_t bound = (span - 1) / 2;
+
+    if (bound > (uint64_t)LONG_MAX) {
+        bound = (uint64_t)LONG_MAX;
     }
 
-    return number;
+    const uint64_t width = 2 * bound + 1;
+    const uint64_t limit = span - (span % width);
+
+    uint64_t number;
+
+    do {
+        number = (uint64_t)rand() * base + (uint64_t)rand();
+    } while (number >= limit);
+
+    uint64_t offset = number % width;
+
+    if (offset <= bound) {
+        return (long int)offset - (long int)bound;
+    }
+
+    return (long int)(offset - bound);
 }
 
 void generate_array(long int * numbers) {
@@ -58,7 +78,7 @@ void insertion_sort(long int numbers[], size_t size) {
         size_t j = i;
 
         while (j > 0 && numbers[j - 1] > key) {
-            numbers[j + 1] = numbers[j];
+            numbers[j] = numbers[j - 1];
             j -= 1;
         }
 
