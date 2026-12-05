@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
 void Swap(int* x, int* y) {
     int temp;
     temp = *x;
@@ -45,11 +46,13 @@ void Quicksort(int arr[], int left, int right) {
 
 //TEST (change later)
 int main(void) {
-    int arr[5] = { 7, 89, 43, 67, 999 };
-    //Bubble_sort(arr, 5);
-    //for (int i = 0; i < 5; i++) printf("%d ", arr[i]);
+    int arr[5] = { 1, 89, -43, 0, 999 };
+    Bubble_sort(arr, 5);
+    printf("[+] SORT \"Bubble_sort\": ");
+    for (int i = 0; i < 5; i++) printf("%d ", arr[i]);
 
     Quicksort(arr, 0, 4);
+    printf("\n[+] SORT \"Quicksort\": ");
     for (int i = 0; i < 5; i++) printf("%d ", arr[i]);
 
 }
