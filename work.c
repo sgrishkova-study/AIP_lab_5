@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 void Swap(int* x, int* y) {
     int temp;
     temp = *x;
@@ -12,28 +11,33 @@ void Swap(int* x, int* y) {
 
 //Bubble sort
 void Bubble_sort(int* arr, int size) {
-    int i, j, already_sorted = 1;
-    for (i = 0; already_sorted; i++) {
-        already_sorted = 0; //has already sorted
-        for (j = size - 1; j >= i; j--) {  //backwards
+    if (size < 2) return;
+
+    int i, j;
+    bool not_yet_sorted = true;
+
+    for (i = 0; not_yet_sorted; i++) {
+        not_yet_sorted = false; //has already sorted
+        for (j = size - 1; j > i; j--) {  //backwards
             //if next > current => swap
             if (arr[j - 1] > arr[j]) {  
                 Swap(&arr[j - 1], &arr[j]);
-                already_sorted = 1; //there was a swap => not yet sorted
+                not_yet_sorted = true; //there was a swap => not yet sorted
             }
         }
     }
 }
 
-//Quicksort (Hoare part[ition)
+//Quicksort (Hoare partition)
 void Quicksort(int arr[], int left, int right) {
-    int i, j, pivot;
+    int i, j;
     i = left; j = right;
-    //safe calc of middle elem (to prev int overflow)
-    pivot = arr[(left + (left + (right - left))) / 2]; //choosing pivot from middle of array
+
+    long int pivot = arr[left + (right - left) / 2]; //choosing pivot from middle of array, safe calc of middle elem (to prev int overflow)
+
     while (i <= j) {   ////repeat until pointers cross
-        while (arr[i] < pivot) i++; //looking for element >= pivot from left
-        while (arr[j] > pivot) j--; //looking for element <= pivot from right
+        while (arr[i] < pivot && arr[i] < pivot) i++; //looking for element >= pivot from left
+        while (arr[j] > pivot && arr[j] > pivot) j--; //looking for element <= pivot from right
         if (i <= j) {
             Swap(&arr[i], &arr[j]);
             i++; j--;
