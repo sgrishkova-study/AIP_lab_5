@@ -10,7 +10,7 @@ void Swap(int* x, int* y) {
 }
 
 //Bubble sort
-void Bubble_sort(int* arr, int size) {
+void Bubble_sort(int arr[], int size) {
     if (size < 2) return;
 
     int i, j;
