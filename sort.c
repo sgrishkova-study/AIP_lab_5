@@ -1,3 +1,5 @@
+#define POSIX_C_SOURCE 200809L
+
 #include <ctype.h>
 #include <errno.h>
 #include <stdbool.h>
@@ -9,7 +11,8 @@
 #include <unistd.h>
 
 #define ARGS_ALLOWED 2
-#define MINIMUM_ARRAY_SIZE 10000
+#define MINIMUM_ARRAY_SIZE 10
+#define INSERTION_SORT_BORDER 27
 #define CLEANUP(file, line, array) \
     do {                           \
         free(line);                \
@@ -246,6 +249,86 @@ void quicksort(long int arr[], int left, int right) {
     if (i < right) quicksort(arr, i, right);
 }
 
+// Dual-pivot quicksort
+static void dual_pivot_quick_sort(long int arr[], int left, int right) {
+    int len = right - left + 1;
+
+    // insertion sort for small arrays
+    if (left >= right) {
+        return;
+    }
+
+    if (len < INSERTION_SORT_BORDER) {
+        insertion_sort(arr + left, len);
+        return;
+    }
+
+    int third = len / 3; //choosing 2 middle elems, a little optimization in some cases, doesnt ruin the main partition
+    if (arr[left] > arr[right]) {
+        swap(&arr[left], &arr[right]);
+    }
+
+    long int pivot1 = arr[left];
+    long int pivot2 = arr[right];
+
+    //pivot1 < pivot2 else swap
+    if (pivot1 > pivot2) {
+        swap(&arr[left], &arr[right]);
+        pivot1 = arr[left];
+        pivot2 = arr[right];
+    }
+
+    //pointers (not literally):
+    // L — border of part I (elems < pivot1),   [left+1 .. L-1]
+    // K — current elem (part IV),         [K .. G]
+    // G — bordet of part III (elems > pivot2),  [G+1 .. right-1]
+    int L = left + 1;
+    int K = left + 1;
+    int G = right - 1;
+
+    //part IV
+    while (K <= G) {
+        if (arr[K] < pivot1) {  //if elem < pivot 1 => part I
+            swap(&arr[K], &arr[L]);
+            L++;
+            K++;
+        }
+        else if (arr[K] > pivot2) {  //if elem > pivot2 => part III, searching for right elem to swap
+            while (K < G && arr[G] > pivot2) {
+                G--;
+            }
+            swap(&arr[K], &arr[G]);
+            G--;
+
+            //after swap (arr[K] < pivot) or (arr[K] in [pivot1, pivot2])
+            //check again
+            if (arr[K] < pivot1) {
+                swap(&arr[K], &arr[L]);
+                L++;
+            }
+            K++;
+        }
+        else {
+            //elem in part II (pivot1 <= arr[K] <= pivot2)
+            K++;
+        }
+    }
+
+    //put pivots back to their places
+    //pivot1 (arr[left]) swap with the last elem in part I (arr[L-1])
+    L--;
+    swap(&arr[left], &arr[L]);
+
+    //pivot2 (arr[right]) swap with the first elem in part III (arr[G+1])
+    G++;
+    swap(&arr[right], &arr[G]);
+
+    //recursion sort
+    dual_pivot_quick_sort(arr, left, L - 1);   // part I, pivot1 = L
+    dual_pivot_quick_sort(arr, L + 1, G - 1);  // part II, pivot2 = G
+    dual_pivot_quick_sort(arr, G + 1, right);  // part III
+}
+
 int main (int argc, char *argv[]) {
     bool path_is_given = false;
 
@@ -259,10 +342,11 @@ int main (int argc, char *argv[]) {
         size_t size = sizeof(numbers_1) / sizeof(numbers_1[0]);
         generate_array(numbers_1);
 
-        long int numbers_2[MINIMUM_ARRAY_SIZE], numbers_3[MINIMUM_ARRAY_SIZE], numbers_4[MINIMUM_ARRAY_SIZE];
+        long int numbers_2[MINIMUM_ARRAY_SIZE], numbers_3[MINIMUM_ARRAY_SIZE], numbers_4[MINIMUM_ARRAY_SIZE], numbers_5[MINIMUM_ARRAY_SIZE];
         memcpy(numbers_2, numbers_1, sizeof(numbers_1));
         memcpy(numbers_3, numbers_1, sizeof(numbers_1));
         memcpy(numbers_4, numbers_1, sizeof(numbers_1));
+        memcpy(numbers_5, numbers_1, sizeof(numbers_1));
 
         merge_sort(numbers_1, 0, size);
         output_sort("merge-sort", numbers_1, size);
@@ -275,6 +359,9 @@ int main (int argc, char *argv[]) {
 
         bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
         output_sort("bubble-sort", numbers_4, size);
+
+        // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
+        // output_sort("dual-pivot-quick-sort", numbers_5, size);
 
     } else {
         long int *numbers_1 = NULL;
@@ -286,10 +373,11 @@ int main (int argc, char *argv[]) {
             return 2;
         }
 
-        long int numbers_2[size], numbers_3[size], numbers_4[size];
+        long int numbers_2[size], numbers_3[size], numbers_4[size], numbers_5[size];
         memcpy(numbers_2, numbers_1, size * sizeof(*numbers_1));
         memcpy(numbers_3, numbers_1, size * sizeof(*numbers_1));
         memcpy(numbers_4, numbers_1, size * sizeof(*numbers_1));
+        memcpy(numbers_5, numbers_1, size * sizeof(*numbers_1));
 
         merge_sort(numbers_1, 0, size);
         output_sort("merge-sort", numbers_1, size);
@@ -302,6 +390,9 @@ int main (int argc, char *argv[]) {
 
         bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
         output_sort("bubble-sort", numbers_4, size);
+
+        // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
+        // output_sort("dual-pivot-quick-sort", numbers_5, size);
 
         free(numbers_1);
     }
