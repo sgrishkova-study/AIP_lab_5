@@ -8,7 +8,7 @@
 #include <unistd.h>
 
 #define ARGS_ALLOWED 2
-#define MINIMUM_ARRAY_SIZE 10000
+#define MINIMUM_ARRAY_SIZE 10
 
 long int rand_number(void) {
     long int random_num = rand() % 100;
@@ -106,7 +106,7 @@ static void insertion_sort(long int numbers[], size_t size) {
     }
 }
 
-static void merge(long int array[], size_t array_size, size_t left, size_t mid, size_t right) {
+static void merge(long int array[], size_t left, size_t mid, size_t right) {
     long int temp_array[right - left];
     memset(temp_array, 0, sizeof(temp_array));
     size_t caret_left = 0;
@@ -137,44 +137,65 @@ static void merge(long int array[], size_t array_size, size_t left, size_t mid, 
     }
 }
 
-static void merge_sort(long int array[], const size_t array_size, size_t left_index, size_t right_index) {
+static void merge_sort(long int array[], size_t left_index, size_t right_index) {
     // Base Case: array of size == 1 is already sorted
     if (left_index + 1 >= right_index) {
         return;
     }
 
     size_t mid_index = (left_index + right_index) / 2;
-    merge_sort(array, array_size, left_index, mid_index);
-    merge_sort(array, array_size, mid_index, right_index);
-    merge (array, array_size, left_index, mid_index, right_index);
+    merge_sort(array, left_index, mid_index);
+    merge_sort(array, mid_index, right_index);
+    merge (array, left_index, mid_index, right_index);
+}
+
+static void swap(long int* x, long int* y) {
+    long int temp;
+    temp = *x;
+    *x = *y;
+    *y = temp;
+}
+
+// Bubble sort
+void bubble_sort(long int arr[], int size) {
+    if (size < 2) return;
+
+    int i, j;
+    bool not_yet_sorted = true;
+
+    for (i = 0; not_yet_sorted; i++) {
+        not_yet_sorted = false; // has already sorted
+        for (j = size - 1; j > i; j--) {  // backwards
+            // if next > current => swap
+            if (arr[j - 1] > arr[j]) {
+                swap(&arr[j - 1], &arr[j]);
+                not_yet_sorted = true; // there was a swap => not yet sorted
+            }
+        }
+    }
 }
 
 // Quicksort (Hoare partition)
-void Qsort(long int *Arr, size_t left, size_t right) {
-    size_t i, j;
-    long int pivot, temp;
+void quicksort(long int arr[], int left, int right) {
+    int i, j;
     i = left; j = right;
-    //safe calc of middle elem (to prev int overflow)
-    pivot = Arr[(left + (right - left)) / 2]; //choosing pivot from middle of array
-    do {
-        while (Arr[i] < pivot) i++; //looking for element >= pivot from left
-        while (Arr[j] > pivot) j++; //looking for element <= pivot from right
+
+    long int pivot = arr[left + (right - left) / 2]; //choosing pivot from middle of array, safe calc of middle elem (to prev int overflow)
+
+    while (i <= j) {   ////repeat until pointers cross
+        while ((arr[i] < pivot) && (arr[i] < pivot)) i++; //looking for element >= pivot from left
+        while ((arr[j] > pivot) && (arr[j] > pivot)) j--; //looking for element <= pivot from right
         if (i <= j) {
-            //swap
-            temp = Arr[i];
-            Arr[i] = Arr[j];
-            Arr[j] = temp;
+            swap(&arr[i], &arr[j]);
             i++; j--;
         }
-    } while (i <= j); //repeat until pointers cross
-
+    }
     //recursion sort for left and right parts
-    if (j > left) Qsort(Arr, left, j);
-    if (i < right) Qsort(Arr, i, right);
+    if (j > left) quicksort(arr, left, j);
+    if (i < right) quicksort(arr, i, right);
 }
 
 int main (int argc, char *argv[]) {
-    srand((unsigned int)(time(NULL) ^ clock()));
     bool path_is_given = false;
 
     if (check_input(argc, argv, &path_is_given) == 1) {
@@ -192,18 +213,17 @@ int main (int argc, char *argv[]) {
         memcpy(numbers_3, numbers_1, sizeof(numbers_1));
         memcpy(numbers_4, numbers_1, sizeof(numbers_1));
 
-        merge_sort(numbers_1, size, 0, size);
+        merge_sort(numbers_1, 0, size);
         output_sort("merge-sort", numbers_1, size);
 
         insertion_sort(numbers_2, size);
         output_sort("insertion-sort", numbers_2, size);
 
+        quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
+        output_sort("quick-sort", numbers_3, size);
 
-
-        // Qsort(numbers, 0, size - 1);
-        // output_sort("quick-sort", numbers, size);
-
-
+        bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
+        output_sort("bubble-sort", numbers_4, size);
 
     } else {
         long int *numbers = NULL;
@@ -215,9 +235,9 @@ int main (int argc, char *argv[]) {
             return 1;
         }
 
-        if (size > 1) {
-            Qsort(numbers, 0, size - 1);
-        }
+        // if (size > 1) {
+        //     quicksort(numbers, 0, size - 1);
+        // }
 
         output_sort("Qsort", numbers, size);
         free(numbers);
