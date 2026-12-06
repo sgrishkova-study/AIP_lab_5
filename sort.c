@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -127,7 +128,34 @@ void insertion_sort(long int numbers[], size_t size) {
 }
 
 void merge(long int array[], size_t array_size, size_t left, size_t mid, size_t right) {
+    long int temp_array[right - left];
+    memset(temp_array, 0, sizeof(temp_array));
+    size_t caret_left = 0;
+    size_t caret_right = 0;
 
+    while ((left + caret_left < mid) && (mid + caret_right < right)) {
+        if (array[left + caret_left] < array[mid + caret_right]) {
+            temp_array[caret_left + caret_right] = array[left + caret_left];
+            caret_left += 1;
+        } else {
+            temp_array[caret_left + caret_right] = array[mid + caret_right];
+            caret_right += 1;
+        }
+    }
+
+    while (left + caret_left < mid) {
+        temp_array[caret_left + caret_right] = array[left + caret_left];
+        caret_left += 1;
+    }
+
+    while (mid + caret_right < right) {
+        temp_array[caret_left + caret_right] = array[mid + caret_right];
+        caret_right += 1;
+    }
+
+    for (size_t i = 0; i < caret_left + caret_right; i++) {
+        array[left + i] = temp_array[i];
+    }
 }
 
 void merge_sort(long int array[], const size_t array_size, size_t left_index, size_t right_index) {
@@ -138,7 +166,7 @@ void merge_sort(long int array[], const size_t array_size, size_t left_index, si
 
     size_t mid_index = (left_index + right_index) / 2;
     merge_sort(array, array_size, left_index, mid_index);
-    merge_sort(array, array_size, mid_index + 1, right_index);
+    merge_sort(array, array_size, mid_index, right_index);
     merge (array, array_size, left_index, mid_index, right_index);
 }
 
@@ -183,8 +211,15 @@ int main (int argc, char *argv[]) {
         // Qsort(numbers, 0, size - 1);
         // output_sort("quick-sort", numbers, size);
 
-        insertion_sort(numbers, size);
-        output_sort("insertion-sort", numbers, size);
+        merge_sort(numbers, size, 0, size);
+        output_sort("merge-sort", numbers, size);
+
+        // insertion_sort(numbers, size);
+        // output_sort("insertion-sort", numbers, size);
+
+
+
+
 
     } else {
         long int *numbers = NULL;
