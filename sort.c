@@ -10,34 +10,13 @@
 #define ARGS_ALLOWED 2
 #define MINIMUM_ARRAY_SIZE 10
 
-// god knows how does this work
-// im too dehydrated to get it rn
 long int rand_number(void) {
-    const uint64_t base = (uint64_t)RAND_MAX + 1;
-    const uint64_t span = base * base;
-
-    uint64_t bound = (span - 1) / 2;
-
-    if (bound > (uint64_t)LONG_MAX) {
-        bound = (uint64_t)LONG_MAX;
+    long int random_num = rand() % 100;
+    if (random_num % 2 == 1) {
+        return -random_num;
+    } else {
+        return random_num;
     }
-
-    const uint64_t width = 2 * bound + 1;
-    const uint64_t limit = span - (span % width);
-
-    uint64_t number;
-
-    do {
-        number = (uint64_t)rand() * base + (uint64_t)rand();
-    } while (number >= limit);
-
-    uint64_t offset = number % width;
-
-    if (offset <= bound) {
-        return (long int)offset - (long int)bound;
-    }
-
-    return (long int)(offset - bound);
 }
 
 void generate_array(long int * numbers) {
