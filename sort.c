@@ -8,7 +8,7 @@
 #include <unistd.h>
 
 #define ARGS_ALLOWED 2
-#define MINIMUM_ARRAY_SIZE 10
+#define MINIMUM_ARRAY_SIZE 10000
 
 long int rand_number(void) {
     long int random_num = rand() % 100;
@@ -92,7 +92,7 @@ void output_sort(char * name, long int numbers[], size_t size) {
 }
 
 // улучшить до binary insertion?
-void insertion_sort(long int numbers[], size_t size) {
+static void insertion_sort(long int numbers[], size_t size) {
     for (size_t i = 1; i < size; i++) {
         long int key = numbers[i];
         size_t j = i;
@@ -106,7 +106,7 @@ void insertion_sort(long int numbers[], size_t size) {
     }
 }
 
-void merge(long int array[], size_t array_size, size_t left, size_t mid, size_t right) {
+static void merge(long int array[], size_t array_size, size_t left, size_t mid, size_t right) {
     long int temp_array[right - left];
     memset(temp_array, 0, sizeof(temp_array));
     size_t caret_left = 0;
@@ -137,7 +137,7 @@ void merge(long int array[], size_t array_size, size_t left, size_t mid, size_t 
     }
 }
 
-void merge_sort(long int array[], const size_t array_size, size_t left_index, size_t right_index) {
+static void merge_sort(long int array[], const size_t array_size, size_t left_index, size_t right_index) {
     // Base Case: array of size == 1 is already sorted
     if (left_index + 1 >= right_index) {
         return;
@@ -183,20 +183,25 @@ int main (int argc, char *argv[]) {
     }
 
     if (path_is_given == false) {
-        long int numbers[MINIMUM_ARRAY_SIZE];
-        size_t size = sizeof(numbers) / sizeof(numbers[0]);
-        generate_array(numbers);
+        long int numbers_1[MINIMUM_ARRAY_SIZE];
+        size_t size = sizeof(numbers_1) / sizeof(numbers_1[0]);
+        generate_array(numbers_1);
+
+        long int numbers_2[MINIMUM_ARRAY_SIZE], numbers_3[MINIMUM_ARRAY_SIZE], numbers_4[MINIMUM_ARRAY_SIZE];
+        memcpy(numbers_2, numbers_1, sizeof(numbers_1));
+        memcpy(numbers_3, numbers_1, sizeof(numbers_1));
+        memcpy(numbers_4, numbers_1, sizeof(numbers_1));
+
+        merge_sort(numbers_1, size, 0, size);
+        output_sort("merge-sort", numbers_1, size);
+
+        insertion_sort(numbers_2, size);
+        output_sort("insertion-sort", numbers_2, size);
+
+
 
         // Qsort(numbers, 0, size - 1);
         // output_sort("quick-sort", numbers, size);
-
-        merge_sort(numbers, size, 0, size);
-        output_sort("merge-sort", numbers, size);
-
-        // insertion_sort(numbers, size);
-        // output_sort("insertion-sort", numbers, size);
-
-
 
 
 
