@@ -1,4 +1,5 @@
-#include <limits.h>
+#include <ctype.h>
+#include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -9,6 +10,13 @@
 
 #define ARGS_ALLOWED 2
 #define MINIMUM_ARRAY_SIZE 10
+#define CLEANUP(file, line, array) \
+    do {                           \
+        free(line);                \
+        free(array);               \
+        if (file != NULL)          \
+            fclose(file);          \
+    } while (0)
 
 long int rand_number(void) {
     long int random_num = rand() % 100;
@@ -44,43 +52,86 @@ int check_input(int argc, char *path[], bool* path_is_given) {
     }
 }
 
-long int *read_file_dynamic(const char *filepath, size_t *out_size) {
+long int *read_file(const char *filepath, size_t *out_size) {
     FILE *file = fopen(filepath, "r");
-    if (!file) return NULL;
-
-    int capacity = MINIMUM_ARRAY_SIZE; //start buffer capacity
-    int size = 0;
-    long int *arr = malloc(capacity * sizeof(int));
-    if (!arr) {
-        fclose(file);
+    if (!file) {
+        printf("Could not open the file.\n");
         return NULL;
     }
 
-    int val;
-    //read all numbers
-    while (fscanf(file, "%d", &val) == 1) {
+    size_t capacity = MINIMUM_ARRAY_SIZE;
+    size_t size = 0;
+    long int *array = malloc(capacity * sizeof(long int));
+
+    if (array == NULL) {
+        fclose(file);
+        printf("Failed to allocate %ld bytes.\n", capacity * sizeof(long int));
+        return NULL;
+    }
+
+    char *line = NULL;
+    size_t line_capacity = 0;
+
+    while (getline(&line, &line_capacity, file) != -1) {
+        char *end = NULL;
+        errno = 0;
+        long int value = strtol(line, &end, 10);
+
+        if (end == line) {
+            printf("Empty line found.\n");
+            CLEANUP(file, line, array);
+            return NULL;
+        }
+
+        if (errno == ERANGE) {
+            printf("Value out of range.\n");
+            CLEANUP(file, line, array);
+            return NULL;
+        }
+
+        while (isspace((unsigned char)*end)) {
+            end++;
+        }
+
+        if (*end != '\0') {
+            printf("Invalid characters after number.\n");
+            CLEANUP(file, line, array);
+            return NULL;
+        }
+
         if (size >= capacity) {
-            capacity *= 2; //double capacity if no more space left
-            long int *tmp = realloc(arr, capacity * sizeof(int));
-            if (!tmp) {
-                free(arr);
-                fclose(file);
+            capacity *= 2;
+            long int *temp = realloc(array, capacity * sizeof(long int));
+
+            if (temp == NULL) {
+                printf("Failed to reallocate %ld bytes.\n", capacity * sizeof(long int));
+                CLEANUP(file, line, array);
                 return NULL;
             }
-            arr = tmp;
+
+            array = temp;
         }
-        arr[size++] = val;
+
+        array[size] = value;
+        size += 1;
     }
 
-    fclose(file);
-
-    if (size == 0) {
-        free(arr);
+    if (ferror(file)) {
+        printf("Error reading file.\n");
+        CLEANUP(file, line, array);
         return NULL;
     }
 
+    if (size == 0) {
+        CLEANUP(file, line, array);
+        printf("File is empty.\n");
+        return NULL;
+    }
+
+    free(line);
+    fclose(file);
     *out_size = size;
-    return arr;
+    return array;
 }
 
 void output_sort(char * name, long int numbers[], size_t size) {
@@ -226,21 +277,19 @@ int main (int argc, char *argv[]) {
         output_sort("bubble-sort", numbers_4, size);
 
     } else {
-        long int *numbers = NULL;
+        long int *numbers_1 = NULL;
         size_t size = 0;
 
-        numbers = read_file_dynamic(argv[1], &size);
-        if (!numbers) {
-            printf("File is empty, invalid, or out of memory.\n");
-            return 1;
+        numbers_1 = read_file(argv[1], &size);
+
+        if (numbers_1 == NULL) {
+            return 2;
         }
 
-        // if (size > 1) {
-        //     quicksort(numbers, 0, size - 1);
-        // }
+        merge_sort(numbers_1, 0, size);
+        output_sort("merge-sort", numbers_1, size);
 
-        output_sort("Qsort", numbers, size);
-        free(numbers);
+        free(numbers_1);
     }
 
     return 0;
