@@ -169,47 +169,53 @@ static void insertion_sort(long int numbers[], size_t size) {
     }
 }
 
-static void merge(long int array[], size_t left, size_t mid, size_t right) {
+static void merge(long int array[], size_t left, size_t mid, size_t right, unsigned long int *comparisons, unsigned long int *movements) {
     long int temp_array[right - left];
     memset(temp_array, 0, sizeof(temp_array));
     size_t caret_left = 0;
     size_t caret_right = 0;
 
     while ((left + caret_left < mid) && (mid + caret_right < right)) {
+        *comparisons += 1;
         if (array[left + caret_left] < array[mid + caret_right]) {
             temp_array[caret_left + caret_right] = array[left + caret_left];
+            *movements += 1;
             caret_left += 1;
         } else {
             temp_array[caret_left + caret_right] = array[mid + caret_right];
+            *movements += 1;
             caret_right += 1;
         }
     }
 
     while (left + caret_left < mid) {
         temp_array[caret_left + caret_right] = array[left + caret_left];
+        *movements += 1;
         caret_left += 1;
     }
 
     while (mid + caret_right < right) {
         temp_array[caret_left + caret_right] = array[mid + caret_right];
+        *movements +=1;
         caret_right += 1;
     }
 
     for (size_t i = 0; i < caret_left + caret_right; i++) {
+        *movements +=1;
         array[left + i] = temp_array[i];
     }
 }
 
-static void merge_sort(long int array[], size_t left_index, size_t right_index) {
+static void merge_sort(long int array[], size_t left_index, size_t right_index, unsigned long int *comparisons, unsigned long int *movements) {
     // Base Case: array of size == 1 is already sorted
     if (left_index + 1 >= right_index) {
         return;
     }
 
     size_t mid_index = (left_index + right_index) / 2;
-    merge_sort(array, left_index, mid_index);
-    merge_sort(array, mid_index, right_index);
-    merge (array, left_index, mid_index, right_index);
+    merge_sort(array, left_index, mid_index, comparisons, movements);
+    merge_sort(array, mid_index, right_index, comparisons, movements);
+    merge (array, left_index, mid_index, right_index, comparisons, movements);
 }
 
 static void swap(long int* x, long int* y) {
@@ -263,7 +269,6 @@ static void quicksort(long int arr[], int left, int right) {
     quicksort(arr, left, j);
     quicksort(arr, j + 1, right);
 }
-
 
 // Dual-pivot quicksort
 static void dual_pivot_quick_sort(long int arr[], int left, int right) {
@@ -345,19 +350,17 @@ static void dual_pivot_quick_sort(long int arr[], int left, int right) {
     dual_pivot_quick_sort(arr, G + 1, right);  // part III
 }
 
-void output_stats(size_t number, const char *name, clock_t ticks) {
+void output_stats(size_t number, const char *name, clock_t ticks, unsigned long int movements, unsigned long int comparisons) {
     printf("sort %zu: %s\n", number, name);
 
     if (ticks == (clock_t)-1) {
         printf("  time: unavailable\n");
     } else {
-        printf("  time: %.0f ticks (%.9f seconds)\n",
-               (double)ticks,
-               (double)ticks / CLOCKS_PER_SEC);
+        printf("  time: %.0f ticks (%.9f seconds)\n", (double)ticks, (double)ticks / CLOCKS_PER_SEC);
     }
 
-    printf("  comparisons: not tracked yet\n");
-    printf("  moves: not tracked yet\n\n");
+    printf("  comparisons: %lu \n", comparisons);
+    printf("  moves: %lu \n\n", movements);
 }
 
 int main (int argc, char *argv[]) {
@@ -376,6 +379,15 @@ int main (int argc, char *argv[]) {
     clock_t start_time;
     clock_t end_time;
 
+    unsigned long int merge_movements = 0;
+    unsigned long int merge_comparisons = 0;
+    unsigned long int insertion_movements = 0;
+    unsigned long int insertions_comparisons = 0;
+    unsigned long int quick_movements = 0;
+    unsigned long int quick_comparisons = 0;
+    unsigned long int bubble_movements = 0;
+    unsigned long int bubble_comparisons = 0;
+
     if (path_is_given == false) {
         long int numbers_1[MINIMUM_ARRAY_SIZE];
         size_t size = sizeof(numbers_1) / sizeof(numbers_1[0]);
@@ -388,7 +400,7 @@ int main (int argc, char *argv[]) {
         memcpy(numbers_5, numbers_1, sizeof(numbers_1));
 
         start_time = clock();
-        merge_sort(numbers_1, 0, size);
+        merge_sort(numbers_1, 0, size, &merge_comparisons, &merge_movements);
         end_time = clock();
 
         SET_ELAPSED_TICKS(merge_ticks, start_time, end_time);
@@ -421,10 +433,10 @@ int main (int argc, char *argv[]) {
 
         printf("\nSTATS\n\n");
 
-        output_stats(1, "merge_sort", merge_ticks);
-        output_stats(2, "insertion_sort", insertion_ticks);
-        output_stats(3, "quick_sort", quick_ticks);
-        output_stats(4, "bubble_sort", bubble_ticks);
+        output_stats(1, "merge_sort", merge_ticks, merge_movements, merge_comparisons);
+        // output_stats(2, "insertion_sort", insertion_ticks, TODO, TODO);
+        // output_stats(3, "quick_sort", quick_ticks, TODO, TODO);
+        // output_stats(4, "bubble_sort", bubble_ticks, TODO, TODO);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
@@ -446,7 +458,7 @@ int main (int argc, char *argv[]) {
         memcpy(numbers_5, numbers_1, size * sizeof(*numbers_1));
 
         start_time = clock();
-        merge_sort(numbers_1, 0, size);
+        merge_sort(numbers_1, 0, size, &merge_comparisons, &merge_movements);
         end_time = clock();
 
         SET_ELAPSED_TICKS(merge_ticks, start_time, end_time);
@@ -479,10 +491,10 @@ int main (int argc, char *argv[]) {
 
         printf("\nSTATS\n\n");
 
-        output_stats(1, "merge_sort", merge_ticks);
-        output_stats(2, "insertion_sort", insertion_ticks);
-        output_stats(3, "quick_sort", quick_ticks);
-        output_stats(4, "bubble_sort", bubble_ticks);
+        output_stats(1, "merge_sort", merge_ticks, merge_movements, merge_movements);
+        // output_stats(2, "insertion_sort", insertion_ticks, TODO, TODO);
+        // output_stats(3, "quick_sort", quick_ticks, TODO, TODO);
+        // output_stats(4, "bubble_sort", bubble_ticks, TODO, TODO);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
