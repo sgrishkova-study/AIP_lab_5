@@ -103,6 +103,14 @@ long int *read_file_dynamic(const char *filepath, size_t *out_size) {
     return arr;
 }
 
+void output_sort(char * name, long int numbers[], size_t size) {
+    printf("SORT \"%s\": %ld", name, numbers[0]);
+    for (size_t i = 1; i < size; i++) {
+        printf(", %ld", numbers[i]);
+    }
+    printf("\n");
+}
+
 // улучшить до binary insertion?
 void insertion_sort(long int numbers[], size_t size) {
     for (size_t i = 1; i < size; i++) {
@@ -116,6 +124,22 @@ void insertion_sort(long int numbers[], size_t size) {
 
         numbers[j] = key;
     }
+}
+
+void merge(long int array[], size_t array_size, size_t left, size_t mid, size_t right) {
+
+}
+
+void merge_sort(long int array[], const size_t array_size, size_t left_index, size_t right_index) {
+    // Base Case: array of size == 1 is already sorted
+    if (left_index + 1 >= right_index) {
+        return;
+    }
+
+    size_t mid_index = (left_index + right_index) / 2;
+    merge_sort(array, array_size, left_index, mid_index);
+    merge_sort(array, array_size, mid_index + 1, right_index);
+    merge (array, array_size, left_index, mid_index, right_index);
 }
 
 // Quicksort (Hoare partition)
@@ -140,14 +164,6 @@ void Qsort(long int *Arr, size_t left, size_t right) {
     //recursion sort for left and right parts
     if (j > left) Qsort(Arr, left, j);
     if (i < right) Qsort(Arr, i, right);
-}
-
-void output_sort(char * name, long int numbers[], size_t size) {
-    printf("SORT \"%s\": %ld", name, numbers[0]);
-    for (size_t i = 1; i < size; i++) {
-        printf(", %ld", numbers[i]);
-    }
-    printf("\n");
 }
 
 int main (int argc, char *argv[]) {
