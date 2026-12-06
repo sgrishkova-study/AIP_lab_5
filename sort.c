@@ -238,25 +238,32 @@ void bubble_sort(long int arr[], int size) {
     }
 }
 
-// Quicksort (Hoare partition)
-void quicksort(long int arr[], int left, int right) {
-    int i, j;
-    i = left; j = right;
+// quicksort (Hoare partition)
+static void quicksort(long int arr[], int left, int right) {
+    if (left >= right) return; //if there's more than 1 elem => already sorted
 
-    long int pivot = arr[left + (right - left) / 2]; //choosing pivot from middle of array, safe calc of middle elem (to prev int overflow)
+    long int pivot = arr[left];
 
-    while (i <= j) {   ////repeat until pointers cross
-        while ((arr[i] < pivot) && (arr[i] < pivot)) i++; //looking for element >= pivot from left
-        while ((arr[j] > pivot) && (arr[j] > pivot)) j--; //looking for element <= pivot from right
-        if (i <= j) {
-            swap(&arr[i], &arr[j]);
-            i++; j--;
-        }
+    int i = left - 1;
+    int j = right + 1;
+
+    while (true) {
+
+        do { i++; } while (arr[i] < pivot); //searching for elem >= pivot from left (do-while)
+
+        do { j--; } while (arr[j] > pivot); //searching or elem <= pivot frok right (do-while)
+
+        if (i >= j) break;   //pointers crossed
+
+        swap(&arr[i], &arr[j]);
     }
-    //recursion sort for left and right parts
-    if (j > left) quicksort(arr, left, j);
-    if (i < right) quicksort(arr, i, right);
+
+    //after partition there will be 2 arrays [left.......j] [j+1.......right]
+    //recursion sort for both arrays
+    quicksort(arr, left, j);
+    quicksort(arr, j + 1, right);
 }
+
 
 // Dual-pivot quicksort
 static void dual_pivot_quick_sort(long int arr[], int left, int right) {
