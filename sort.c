@@ -11,7 +11,7 @@
 #include <unistd.h>
 
 #define ARGS_ALLOWED 2
-#define MINIMUM_ARRAY_SIZE 10
+#define MINIMUM_ARRAY_SIZE 10000
 #define INSERTION_SORT_BORDER 27
 #define CLEANUP(file, line, array) \
     do {                           \
@@ -19,6 +19,15 @@
         free(array);               \
         if (file != NULL)          \
             fclose(file);          \
+    } while (0)
+
+#define SET_ELAPSED_TICKS(result, start, end) \
+    do { \
+        if ((start) == (clock_t)-1 || (end) == (clock_t)-1) { \
+            (result) = (clock_t)-1; \
+        } else { \
+            (result) = (end) - (start); \
+        } \
     } while (0)
 
 long int rand_number(void) {
@@ -329,6 +338,21 @@ static void dual_pivot_quick_sort(long int arr[], int left, int right) {
     dual_pivot_quick_sort(arr, G + 1, right);  // part III
 }
 
+void output_stats(size_t number, const char *name, clock_t ticks) {
+    printf("sort %zu: %s\n", number, name);
+
+    if (ticks == (clock_t)-1) {
+        printf("  time: unavailable\n");
+    } else {
+        printf("  time: %.0f ticks (%.9f seconds)\n",
+               (double)ticks,
+               (double)ticks / CLOCKS_PER_SEC);
+    }
+
+    printf("  comparisons: not tracked yet\n");
+    printf("  moves: not tracked yet\n\n");
+}
+
 int main (int argc, char *argv[]) {
     bool path_is_given = false;
 
@@ -336,6 +360,14 @@ int main (int argc, char *argv[]) {
         printf("Aborting the process...\n");
         return 1;
     }
+
+    clock_t merge_ticks = (clock_t)-1;
+    clock_t insertion_ticks = (clock_t)-1;
+    clock_t quick_ticks = (clock_t)-1;
+    clock_t bubble_ticks = (clock_t)-1;
+
+    clock_t start_time;
+    clock_t end_time;
 
     if (path_is_given == false) {
         long int numbers_1[MINIMUM_ARRAY_SIZE];
@@ -348,17 +380,44 @@ int main (int argc, char *argv[]) {
         memcpy(numbers_4, numbers_1, sizeof(numbers_1));
         memcpy(numbers_5, numbers_1, sizeof(numbers_1));
 
+        start_time = clock();
         merge_sort(numbers_1, 0, size);
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(merge_ticks, start_time, end_time);
+
         output_sort("merge_sort", numbers_1, size);
 
+        start_time = clock();
         insertion_sort(numbers_2, size);
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(insertion_ticks, start_time, end_time);
+
         output_sort("insertion_sort", numbers_2, size);
 
+        start_time = clock();
         quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(quick_ticks, start_time, end_time);
+
         output_sort("quick_sort", numbers_3, size);
 
+        start_time = clock();
         bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(bubble_ticks, start_time, end_time);
+
         output_sort("bubble_sort", numbers_4, size);
+
+        printf("\nSTATS\n\n");
+
+        output_stats(1, "merge_sort", merge_ticks);
+        output_stats(2, "insertion_sort", insertion_ticks);
+        output_stats(3, "quick_sort", quick_ticks);
+        output_stats(4, "bubble_sort", bubble_ticks);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
@@ -379,17 +438,44 @@ int main (int argc, char *argv[]) {
         memcpy(numbers_4, numbers_1, size * sizeof(*numbers_1));
         memcpy(numbers_5, numbers_1, size * sizeof(*numbers_1));
 
+        start_time = clock();
         merge_sort(numbers_1, 0, size);
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(merge_ticks, start_time, end_time);
+
         output_sort("merge_sort", numbers_1, size);
 
+        start_time = clock();
         insertion_sort(numbers_2, size);
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(insertion_ticks, start_time, end_time);
+
         output_sort("insertion_sort", numbers_2, size);
 
+        start_time = clock();
         quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(quick_ticks, start_time, end_time);
+
         output_sort("quick_sort", numbers_3, size);
 
+        start_time = clock();
         bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
+        end_time = clock();
+
+        SET_ELAPSED_TICKS(bubble_ticks, start_time, end_time);
+
         output_sort("bubble_sort", numbers_4, size);
+
+        printf("\nSTATS\n\n");
+
+        output_stats(1, "merge_sort", merge_ticks);
+        output_stats(2, "insertion_sort", insertion_ticks);
+        output_stats(3, "quick_sort", quick_ticks);
+        output_stats(4, "bubble_sort", bubble_ticks);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
