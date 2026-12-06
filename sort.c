@@ -255,9 +255,9 @@ static void quicksort(long int arr[], int left, int right) {
 
     while (true) {
 
-        do { i++; } while (arr[i] < pivot); //searching for elem > pivot from left (do-while)
+        do { i++; } while (arr[i] < pivot); //searching for elem >= pivot from left (do-while)
 
-        do { j--; } while (arr[j] > pivot); //searching or elem < pivot from right (do-while)
+        do { j--; } while (arr[j] > pivot); //searching or elem =< pivot from right (do-while)
 
         if (i >= j) break;   //pointers crossed
 
