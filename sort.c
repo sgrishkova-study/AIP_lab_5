@@ -9,7 +9,7 @@
 #include <unistd.h>
 
 #define ARGS_ALLOWED 2
-#define MINIMUM_ARRAY_SIZE 10
+#define MINIMUM_ARRAY_SIZE 10000
 #define CLEANUP(file, line, array) \
     do {                           \
         free(line);                \
@@ -286,8 +286,22 @@ int main (int argc, char *argv[]) {
             return 2;
         }
 
+        long int numbers_2[size], numbers_3[size], numbers_4[size];
+        memcpy(numbers_2, numbers_1, size * sizeof(*numbers_1));
+        memcpy(numbers_3, numbers_1, size * sizeof(*numbers_1));
+        memcpy(numbers_4, numbers_1, size * sizeof(*numbers_1));
+
         merge_sort(numbers_1, 0, size);
         output_sort("merge-sort", numbers_1, size);
+
+        insertion_sort(numbers_2, size);
+        output_sort("insertion-sort", numbers_2, size);
+
+        quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
+        output_sort("quick-sort", numbers_3, size);
+
+        bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
+        output_sort("bubble-sort", numbers_4, size);
 
         free(numbers_1);
     }
