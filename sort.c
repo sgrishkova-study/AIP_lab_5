@@ -255,9 +255,9 @@ static void quicksort(long int arr[], int left, int right) {
 
     while (true) {
 
-        do { i++; } while (arr[i] < pivot); //searching for elem >= pivot from left (do-while)
+        do { i++; } while (arr[i] < pivot); //searching for elem > pivot from left (do-while)
 
-        do { j--; } while (arr[j] > pivot); //searching or elem <= pivot frok right (do-while)
+        do { j--; } while (arr[j] > pivot); //searching or elem < pivot from right (do-while)
 
         if (i >= j) break;   //pointers crossed
 
@@ -273,31 +273,23 @@ static void quicksort(long int arr[], int left, int right) {
 // Dual-pivot quicksort
 static void dual_pivot_quick_sort(long int arr[], int left, int right) {
     int len = right - left + 1;
-
-    // insertion sort for small arrays
+    
     if (left >= right) {
         return;
     }
-
+    
+    // insertion sort for small arrays
     if (len < INSERTION_SORT_BORDER) {
         insertion_sort(arr + left, len);
         return;
     }
-
-    int third = len / 3; //choosing 2 middle elems, a little optimization in some cases, doesnt ruin the main partition
+    
     if (arr[left] > arr[right]) {
         swap(&arr[left], &arr[right]);
     }
 
     long int pivot1 = arr[left];
     long int pivot2 = arr[right];
-
-    //pivot1 < pivot2 else swap
-    if (pivot1 > pivot2) {
-        swap(&arr[left], &arr[right]);
-        pivot1 = arr[left];
-        pivot2 = arr[right];
-    }
 
     //pointers (not literally):
     // L — border of part I (elems < pivot1),   [left+1 .. L-1]
