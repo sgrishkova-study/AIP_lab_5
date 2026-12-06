@@ -138,7 +138,7 @@ long int *read_file(const char *filepath, size_t *out_size) {
 }
 
 void output_sort(char * name, long int numbers[], size_t size) {
-    printf("SORT \"%s\": %ld", name, numbers[0]);
+    printf("[+] SORT \"%s\": %ld", name, numbers[0]);
     for (size_t i = 1; i < size; i++) {
         printf(", %ld", numbers[i]);
     }
@@ -349,16 +349,16 @@ int main (int argc, char *argv[]) {
         memcpy(numbers_5, numbers_1, sizeof(numbers_1));
 
         merge_sort(numbers_1, 0, size);
-        output_sort("merge-sort", numbers_1, size);
+        output_sort("merge_sort", numbers_1, size);
 
         insertion_sort(numbers_2, size);
-        output_sort("insertion-sort", numbers_2, size);
+        output_sort("insertion_sort", numbers_2, size);
 
         quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
-        output_sort("quick-sort", numbers_3, size);
+        output_sort("quick_sort", numbers_3, size);
 
         bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
-        output_sort("bubble-sort", numbers_4, size);
+        output_sort("bubble_sort", numbers_4, size);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
@@ -380,16 +380,16 @@ int main (int argc, char *argv[]) {
         memcpy(numbers_5, numbers_1, size * sizeof(*numbers_1));
 
         merge_sort(numbers_1, 0, size);
-        output_sort("merge-sort", numbers_1, size);
+        output_sort("merge_sort", numbers_1, size);
 
         insertion_sort(numbers_2, size);
-        output_sort("insertion-sort", numbers_2, size);
+        output_sort("insertion_sort", numbers_2, size);
 
         quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
-        output_sort("quick-sort", numbers_3, size);
+        output_sort("quick_sort", numbers_3, size);
 
         bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
-        output_sort("bubble-sort", numbers_4, size);
+        output_sort("bubble_sort", numbers_4, size);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
