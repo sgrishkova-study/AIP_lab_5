@@ -106,9 +106,10 @@ static void dual_pivot_quick_sort(int arr[], int left, int right) {
         insertion_sort(arr, len);
         return;
     }
-
-    int pivot1 = arr[left];
-    int pivot2 = arr[right];
+    
+    int third = len / 3; //choosing 2 middle elems, a little optimization in some cases, doesnt ruin the main partition
+    int pivot1 = arr[left + third];
+    int pivot2 = arr[right - third];
 
     //pivot1 < pivot2 else swap
     if (pivot1 > pivot2) {
