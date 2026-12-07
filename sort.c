@@ -226,7 +226,7 @@ static void swap(long int* x, long int* y) {
 }
 
 // Bubble sort
-void bubble_sort(long int arr[], int size) {
+void bubble_sort(long int arr[], int size, unsigned long int* comparisons, unsigned long int* movements) {
     if (size < 2) return;
 
     int i, j;
@@ -236,16 +236,19 @@ void bubble_sort(long int arr[], int size) {
         not_yet_sorted = false; // has already sorted
         for (j = size - 1; j > i; j--) {  // backwards
             // if next > current => swap
+            *comparisons += 1;
             if (arr[j - 1] > arr[j]) {
                 swap(&arr[j - 1], &arr[j]);
+                *movements += 1;
                 not_yet_sorted = true; // there was a swap => not yet sorted
             }
         }
     }
 }
 
+
 // quicksort (Hoare partition)
-static void quicksort(long int arr[], int left, int right) {
+static void quicksort(long int arr[], int left, int right, unsigned long int* comparisons, unsigned long int* movements) {
     if (left >= right) return; //if there's more than 1 elem => already sorted
 
     long int pivot = arr[left];
@@ -255,37 +258,46 @@ static void quicksort(long int arr[], int left, int right) {
 
     while (true) {
 
-        do { i++; } while (arr[i] < pivot); //searching for elem >= pivot from left (do-while)
+        do { 
+            i++;
+            *comparisons += 1;
+        } while (arr[i] < pivot); //searching for elem >= pivot from left (do-while)
 
-        do { j--; } while (arr[j] > pivot); //searching or elem =< pivot from right (do-while)
+        do { 
+            j--;
+            *comparisons += 1; 
+        } while (arr[j] > pivot); //searching or elem =< pivot from right (do-while)
 
         if (i >= j) break;   //pointers crossed
 
         swap(&arr[i], &arr[j]);
+        *movements += 1;
     }
 
     //after partition there will be 2 arrays [left.......j] [j+1.......right]
     //recursion sort for both arrays
-    quicksort(arr, left, j);
-    quicksort(arr, j + 1, right);
+    quicksort(arr, left, j, comparisons, movements);
+    quicksort(arr, j + 1, right, comparisons, movements);
 }
 
 // Dual-pivot quicksort
-static void dual_pivot_quick_sort(long int arr[], int left, int right) {
+static void dual_pivot_quick_sort(long int arr[], int left, int right, unsigned long int* comparisons, unsigned long int* movements) {
     int len = right - left + 1;
-    
+
     if (left >= right) {
         return;
     }
-    
+
     // insertion sort for small arrays
     if (len < INSERTION_SORT_BORDER) {
         insertion_sort(arr + left, len);
         return;
     }
-    
+
+    *comparisons += 1;
     if (arr[left] > arr[right]) {
         swap(&arr[left], &arr[right]);
+        *movements += 1;
     }
 
     long int pivot1 = arr[left];
@@ -301,22 +313,30 @@ static void dual_pivot_quick_sort(long int arr[], int left, int right) {
 
     //part IV
     while (K <= G) {
+        *comparisons += 1;
         if (arr[K] < pivot1) {  //if elem < pivot 1 => part I
             swap(&arr[K], &arr[L]);
+            *movements += 1;
             L++;
             K++;
         }
+        
         else if (arr[K] > pivot2) {  //if elem > pivot2 => part III, searching for right elem to swap
+            *comparisons += 1;
             while (K < G && arr[G] > pivot2) {
+                *comparisons += 1;
                 G--;
             }
             swap(&arr[K], &arr[G]);
+            *movements += 1;
             G--;
 
             //after swap (arr[K] < pivot) or (arr[K] in [pivot1, pivot2])
             //check again
+            *comparisons += 1;
             if (arr[K] < pivot1) {
                 swap(&arr[K], &arr[L]);
+                *movements += 1;
                 L++;
             }
             K++;
@@ -331,15 +351,17 @@ static void dual_pivot_quick_sort(long int arr[], int left, int right) {
     //pivot1 (arr[left]) swap with the last elem in part I (arr[L-1])
     L--;
     swap(&arr[left], &arr[L]);
+    *movements += 1;
 
     //pivot2 (arr[right]) swap with the first elem in part III (arr[G+1])
     G++;
     swap(&arr[right], &arr[G]);
+    *movements += 1;
 
     //recursion sort
-    dual_pivot_quick_sort(arr, left, L - 1);   // part I, pivot1 = L
-    dual_pivot_quick_sort(arr, L + 1, G - 1);  // part II, pivot2 = G
-    dual_pivot_quick_sort(arr, G + 1, right);  // part III
+    dual_pivot_quick_sort(arr, left, L - 1, comparisons, movements);   // part I, pivot1 = L
+    dual_pivot_quick_sort(arr, L + 1, G - 1, comparisons, movements);  // part II, pivot2 = G
+    dual_pivot_quick_sort(arr, G + 1, right, comparisons, movements);  // part III
 }
 
 void output_stats(size_t number, const char *name, clock_t ticks, unsigned long int movements, unsigned long int comparisons) {
@@ -408,7 +430,7 @@ int main (int argc, char *argv[]) {
         output_sort("insertion_sort", numbers_2, size);
 
         start_time = clock();
-        quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
+        quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1, &quick_comparisons, &quick_movements);
         end_time = clock();
 
         SET_ELAPSED_TICKS(quick_ticks, start_time, end_time);
@@ -416,7 +438,7 @@ int main (int argc, char *argv[]) {
         output_sort("quick_sort", numbers_3, size);
 
         start_time = clock();
-        bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
+        bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]), &bubble_comparisons, &bubble_movements);
         end_time = clock();
 
         SET_ELAPSED_TICKS(bubble_ticks, start_time, end_time);
@@ -427,8 +449,8 @@ int main (int argc, char *argv[]) {
 
         output_stats(1, "merge_sort", merge_ticks, merge_movements, merge_comparisons);
         // output_stats(2, "insertion_sort", insertion_ticks, TODO, TODO);
-        // output_stats(3, "quick_sort", quick_ticks, TODO, TODO);
-        // output_stats(4, "bubble_sort", bubble_ticks, TODO, TODO);
+        output_stats(3, "quick_sort", quick_ticks, quick_comparisons, quick_movements);
+        output_stats(4, "bubble_sort", bubble_ticks, bubble_comparisons, bubble_movements);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
@@ -466,7 +488,7 @@ int main (int argc, char *argv[]) {
         output_sort("insertion_sort", numbers_2, size);
 
         start_time = clock();
-        quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1);
+        quicksort(numbers_3, 0, (sizeof(numbers_3) / sizeof(numbers_3[0])) - 1, &quick_comparisons, &quick_movements);
         end_time = clock();
 
         SET_ELAPSED_TICKS(quick_ticks, start_time, end_time);
@@ -474,7 +496,7 @@ int main (int argc, char *argv[]) {
         output_sort("quick_sort", numbers_3, size);
 
         start_time = clock();
-        bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]));
+        bubble_sort(numbers_4, sizeof(numbers_4) / sizeof(numbers_4[0]), &bubble_comparisons, &bubble_movements);
         end_time = clock();
 
         SET_ELAPSED_TICKS(bubble_ticks, start_time, end_time);
@@ -485,8 +507,8 @@ int main (int argc, char *argv[]) {
 
         output_stats(1, "merge_sort", merge_ticks, merge_movements, merge_movements);
         // output_stats(2, "insertion_sort", insertion_ticks, TODO, TODO);
-        // output_stats(3, "quick_sort", quick_ticks, TODO, TODO);
-        // output_stats(4, "bubble_sort", bubble_ticks, TODO, TODO);
+        output_stats(3, "quick_sort", quick_ticks, quick_comparisons, quick_movements);
+        output_stats(4, "bubble_sort", bubble_ticks, bubble_comparisons, bubble_movements);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
