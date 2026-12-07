@@ -154,18 +154,26 @@ void output_sort(char * name, long int numbers[], size_t size) {
     printf("\n");
 }
 
-// улучшить до binary insertion?
-static void insertion_sort(long int numbers[], size_t size) {
+static void insertion_sort(long int numbers[], size_t size, unsigned long int *movements, unsigned long int *comparisons) {
     for (size_t i = 1; i < size; i++) {
         long int key = numbers[i];
+        *movements += 1;
         size_t j = i;
 
-        while (j > 0 && numbers[j - 1] > key) {
+        while (j > 0) {
+            *comparisons += 1;
+
+            if (numbers[j - 1] <= key) {
+                break;
+            }
+
             numbers[j] = numbers[j - 1];
+            *movements += 1;
             j -= 1;
         }
 
         numbers[j] = key;
+        *movements += 1;
     }
 }
 
@@ -290,7 +298,7 @@ static void dual_pivot_quick_sort(long int arr[], int left, int right, unsigned 
 
     // insertion sort for small arrays
     if (len < INSERTION_SORT_BORDER) {
-        insertion_sort(arr + left, len);
+        insertion_sort(arr + left, len, movements, comparisons);
         return;
     }
 
@@ -422,7 +430,7 @@ int main (int argc, char *argv[]) {
         output_sort("merge_sort", numbers_1, size);
 
         start_time = clock();
-        insertion_sort(numbers_2, size);
+        insertion_sort(numbers_2, size, &insertion_movements, &insertions_comparisons);
         end_time = clock();
 
         SET_ELAPSED_TICKS(insertion_ticks, start_time, end_time);
@@ -448,9 +456,9 @@ int main (int argc, char *argv[]) {
         printf("\nSTATS\n\n");
 
         output_stats(1, "merge_sort", merge_ticks, merge_movements, merge_comparisons);
-        // output_stats(2, "insertion_sort", insertion_ticks, TODO, TODO);
-        output_stats(3, "quick_sort", quick_ticks, quick_comparisons, quick_movements);
-        output_stats(4, "bubble_sort", bubble_ticks, bubble_comparisons, bubble_movements);
+        output_stats(2, "insertion_sort", insertion_ticks, insertion_movements, insertions_comparisons);
+        output_stats(3, "quick_sort", quick_ticks, quick_movements, quick_comparisons);
+        output_stats(4, "bubble_sort", bubble_ticks, bubble_movements, bubble_comparisons);
 
         // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
         // output_sort("dual-pivot-quick-sort", numbers_5, size);
@@ -480,7 +488,7 @@ int main (int argc, char *argv[]) {
         output_sort("merge_sort", numbers_1, size);
 
         start_time = clock();
-        insertion_sort(numbers_2, size);
+        insertion_sort(numbers_2, size, &insertion_movements, &insertions_comparisons);
         end_time = clock();
 
         SET_ELAPSED_TICKS(insertion_ticks, start_time, end_time);
@@ -505,13 +513,10 @@ int main (int argc, char *argv[]) {
 
         printf("\nSTATS\n\n");
 
-        output_stats(1, "merge_sort", merge_ticks, merge_movements, merge_movements);
-        // output_stats(2, "insertion_sort", insertion_ticks, TODO, TODO);
-        output_stats(3, "quick_sort", quick_ticks, quick_comparisons, quick_movements);
-        output_stats(4, "bubble_sort", bubble_ticks, bubble_comparisons, bubble_movements);
-
-        // dual_pivot_quick_sort(numbers_5, 0, (int)size - 1);
-        // output_sort("dual-pivot-quick-sort", numbers_5, size);
+        output_stats(1, "merge_sort", merge_ticks, merge_movements, merge_comparisons);
+        output_stats(2, "insertion_sort", insertion_ticks, insertion_movements, insertions_comparisons);
+        output_stats(3, "quick_sort", quick_ticks, quick_movements, quick_comparisons);
+        output_stats(4, "bubble_sort", bubble_ticks, bubble_movements, bubble_comparisons);
 
         free(numbers_1);
     }
